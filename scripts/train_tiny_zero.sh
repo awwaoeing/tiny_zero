@@ -3,12 +3,12 @@
 # ============================================
 # 配置区域 - 根据你的环境修改这些路径
 # ============================================
-BASE_MODEL="~/autodl-tmp/models/Qwen2.5-0.5B" # 模型路径（HuggingFace 或本地路径）
-DATA_DIR="~/autodl-tmp/data/countdown"        # 数据目录
-N_GPUS=1                                      # GPU 数量
-ROLLOUT_TP_SIZE=1                             # 张量并行大小
-EXPERIMENT_NAME="countdown-qwen2.5-0.5b"      # 实验名称
-PROJECT_NAME="TinyZero"                       # wandb 项目名称
+BASE_MODEL="root/autodl-tmp/models/Qwen2.5-0.5B" # 模型路径（HuggingFace 或本地路径）
+DATA_DIR="root/autodl-tmp/data/countdown"        # 数据目录
+N_GPUS=1                                         # GPU 数量
+ROLLOUT_TP_SIZE=1                                # 张量并行大小
+EXPERIMENT_NAME="countdown-qwen2.5-0.5b"         # 实验名称
+PROJECT_NAME="TinyZero"                          # wandb 项目名称
 
 # wandb 配置（填入你的 API Key）
 export WANDB_API_KEY="1230cbb4c2170a6b2b3c77a7fe41f721e8ea78a9"
