@@ -21,47 +21,62 @@ def gen_dataset(
     operations: List[str] = ['+', '-', '*', '/'],
     seed_value: int = 42,
 ) -> List[Tuple]:
-    """Generate dataset for countdown task.
-    
+    """生成countdown任务的数据集
+
+    注意: 这个函数在当前脚本中未被使用，实际数据从Hugging Face加载
+
     Args:
-        num_samples: Number of samples to generate
-        num_operands: Number of numbers provided in each sample
-        max_target: Maximum value for target number
-        min_number: Minimum value for provided numbers
-        max_number: Maximum value for provided numbers
-        operations: List of allowed operations
-        seed_value: Random seed for reproducibility
-        
+        num_samples: 要生成的样本数量
+        num_operands: 每个样本提供的数字个数
+        max_target: 目标数字的最大值
+        min_number: 提供的数字的最小值
+        max_number: 提供的数字的最大值
+        operations: 允许使用的运算符列表
+        seed_value: 随机种子，用于结果可复现
+
     Returns:
-        List of tuples containing (target, numbers, solution)
+        包含 (target, numbers, solution) 的元组列表
     """
-    seed(seed_value)
+    seed(seed_value)  # 设置随机种子
     samples = []
-    
+
     for _ in tqdm(range(num_samples)):
-        # Generate random target
+        # 生成随机目标数字
         target = randint(1, max_target)
-        
-        # Generate random numbers
+
+        # 生成随机的可用数字列表
         numbers = [randint(min_number, max_number) for _ in range(num_operands)]
-        
-        
+
+        # 添加到样本列表（注意：未生成实际解决方案）
         samples.append((target, numbers))
-    
+
     return samples
 
 def make_prefix(dp, template_type):
-    target = dp['target']
-    numbers = dp['nums']
-    # NOTE: also need to change reward_score/countdown.py
+    """构造提示词前缀，用于生成模型输入
+
+    Args:
+        dp: 数据点字典，包含'target'和'nums'字段
+        template_type: 模板类型，'base'或'qwen-instruct'
+
+    Returns:
+        格式化的提示词字符串
+
+    注意: 如果修改此函数，也需要同步修改 verl/utils/reward_score/countdown.py
+    """
+    target = dp['target']  # 目标数字
+    numbers = dp['nums']  # 可用数字列表
+
     if template_type == 'base':
-        """This works for any base model"""
+        # 基础模板：适用于任何基础语言模型
+        # 使用User/Assistant对话格式，要求模型在<think>标签中展示推理过程
         prefix = f"""A conversation between User and Assistant. The user asks a question, and the Assistant solves it. The assistant first thinks about the reasoning process in the mind and then provides the user with the answer.
 User: Using the numbers {numbers}, create an equation that equals {target}. You can use basic arithmetic operations (+, -, *, /) and each number can only be used once. Show your work in <think> </think> tags. And return the final answer in <answer> </answer> tags, for example <answer> (1 + 2) / 3 </answer>.
 Assistant: Let me solve this step by step.
 <think>"""
     elif template_type == 'qwen-instruct':
-        """This works for Qwen Instruct Models"""
+        # Qwen指令模板：使用Qwen模型的chat template格式
+        # 使用<|im_start|>和<|im_end|>标记来区分system/user/assistant角色
         prefix = f"""<|im_start|>system\nYou are a helpful assistant. You first thinks about the reasoning process in the mind and then provides the user with the answer.<|im_end|>\n<|im_start|>user\n Using the numbers {numbers}, create an equation that equals {target}. You can use basic arithmetic operations (+, -, *, /) and each number can only be used once. Show your work in <think> </think> tags. And return the final answer in <answer> </answer> tags, for example <answer> (1 + 2) / 3 </answer>.<|im_end|>\n<|im_start|>assistant\nLet me solve this step by step.\n<think>"""
     return prefix
 
